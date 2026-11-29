@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "QuanLyTro (QLTro Microservices)",
+    "description": "Postman Collection kiem thu he thong QLTro qua API Gateway (8888) va Actuator Health.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8888" },
+    { "key": "billing_url", "value": "http://localhost:8084" },
+    { "key": "property_url", "value": "http://localhost:8081" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Identity Service",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"landlord\",\n  \"password\": \"your_landlord_password\"\n}"
+            },
+            "url": "{{gateway}}/api/v1/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Property Service",
+      "item": [
+        {
+          "name": "Get Available Rooms",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{gateway}}/api/v1/rooms?status=AVAILABLE"
+          }
+        },
+        {
+          "name": "Get Room By ID (Slow Timeout Test)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{gateway}}/api/v1/rooms/1?slow=true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contract Service",
+      "item": [
+        {
+          "name": "Check-in Contract",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 2,\n  \"tenantId\": 1,\n  \"deposit\": 3500000,\n  \"startDate\": \"2026-11-01\",\n  \"endDate\": \"2027-10-31\"\n}"
+            },
+            "url": "{{gateway}}/api/v1/contracts/checkin"
+          }
+        },
+        {
+          "name": "Check-out Contract",
+          "request": {
+            "method": "PATCH",
+            "url": "{{gateway}}/api/v1/contracts/1/checkout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Billing Service",
+      "item": [
+        {
+          "name": "Create Invoice",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractId\": 1,\n  \"month\": 11,\n  \"year\": 2026,\n  \"oldElec\": 100,\n  \"newElec\": 150,\n  \"waterUsageOrCost\": 4,\n  \"otherCost\": 50000\n}"
+            },
+            "url": "{{gateway}}/api/v1/invoices"
+          }
+        },
+        {
+          "name": "Show Invoices",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/v1/invoices?month=11&year=2026&status=UNPAID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment Service",
+      "item": [
+        {
+          "name": "Create Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": 1,\n  \"method\": \"VNPAY\"\n}"
+            },
+            "url": "{{gateway}}/api/v1/payments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actuator Health",
+      "item": [
+        {
+          "name": "API Gateway Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{gateway}}/actuator/health"
+          }
+        },
+        {
+          "name": "Billing Service Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{billing_url}}/actuator/health"
+          }
+        },
+        {
+          "name": "Property Service Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{property_url}}/actuator/health"
+          }
+        }
+      ]
+    }
+  ]
+}
