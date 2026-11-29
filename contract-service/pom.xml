@@ -8,7 +8,7 @@
         <version>4.1.1</version>
         <relativePath/>
     </parent>
-    <groupId>com.example</groupId>
+    <groupId>com.qltro</groupId>
     <artifactId>contract-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>contract-service</name>
@@ -97,6 +97,12 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+        </dependency>
+
+        <!-- Actuator -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
     </dependencies>
 
